@@ -57,7 +57,7 @@ export default function Home() {
         </div>
 
         <button
-          className="p-2 rounded-lg bg-amber-100 text-black"
+          className="rounded-lg bg-amber-100 p-2 text-black"
           onClick={() => {
             socket.emit("handshake", "Hello from http://localhost:3000/👋");
           }}
