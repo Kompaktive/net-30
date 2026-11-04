@@ -12,10 +12,6 @@ const io = new Server(server, { cors: corsOptions });
 
 app.use(cors(corsOptions));
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World!");
-});
-
 io.on("connection", (socket) => {
   console.log("a user connected! socket.io");
 
