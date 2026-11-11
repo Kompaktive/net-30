@@ -4,9 +4,11 @@ import { DEFAULT_GAME_CONFIG } from "../config/gameConfig.ts";
 import type { Socket } from "socket.io";
 import type { Player } from "../models/Room.ts";
 
+type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
+
 export const registerRoomSocket = (socket: Socket) => {
   // ---- create room ----
-  socket.on("createRoom", (hostUsername: string, isVisibleToPublic: boolean, callback) => {
+  socket.on("createRoom", (hostUsername: string, isVisibleToPublic: boolean, callback: CreateRoomCallback) => {
     const host: Player = {
       id: socket.id,
       name: hostUsername,
