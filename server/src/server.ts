@@ -3,6 +3,7 @@ import cors from "cors";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { corsOptions } from "./config/cors.ts";
+import { registerRoomSocket } from "./sockets/roomSocket.ts";
 
 const PORT: number = 8000;
 
@@ -15,10 +16,7 @@ app.use(cors(corsOptions));
 io.on("connection", (socket) => {
   console.log("a user connected! socket.io");
 
-  socket.on("handshake", (msg) => {
-    console.log(msg);
-    socket.emit("handshake", `Hello there from http://localhost:${PORT}👋`);
-  });
+  registerRoomSocket(socket);
 
   socket.on("disconnect", () => {
     console.log("user disconnected");
