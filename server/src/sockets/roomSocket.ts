@@ -7,6 +7,11 @@ import type { Player } from "../models/Room.ts";
 type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
 
 export const registerRoomSocket = (socket: Socket) => {
+  const broadcastWaitingRooms = () => {
+    const rooms = roomManager.getPublicWaitingRooms();
+    socket.broadcast.emit("roomsUpdated", rooms);
+  };
+
   // ---- create room ----
   socket.on("createRoom", (hostUsername: string, isVisibleToPublic: boolean, callback: CreateRoomCallback) => {
     const host: Player = {
@@ -27,8 +32,7 @@ export const registerRoomSocket = (socket: Socket) => {
     }
 
     roomManager.createRoom(roomCode, host, isVisibleToPublic);
-    const rooms = roomManager.getPublicWaitingRooms();
-    socket.broadcast.emit("roomsChanged", rooms);
+    broadcastWaitingRooms();
     socket.join(roomCode);
     callback({ roomCode: roomCode });
   });
