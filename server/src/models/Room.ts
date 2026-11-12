@@ -10,7 +10,7 @@ export type Room = {
   players: Player[];
   config: RoomConfig;
   houseRules: HouseRulesConfig;
-  status: "WAITING" | "PLAYING" | "COMPLETED";
+  status: "WAITING" | "PLAYING" | "FINISHED";
 };
 
 export type RoomConfig = {
