@@ -2,13 +2,13 @@ import { create } from "zustand";
 
 export type User = {
   id: string;
-  name: string;
+  nickname: string;
 };
 
-type UserState = User & { setUser: (id: string, name: string) => void };
+type UserState = User & { setUser: (id: string, nickname: string) => void };
 
 export const useUserStore = create<UserState>((set) => ({
   id: "",
-  name: "",
-  setUser: (id, name) => set({ id, name }),
+  nickname: "",
+  setUser: (id, nickname) => set({ id, nickname }),
 }));

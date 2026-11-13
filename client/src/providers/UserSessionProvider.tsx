@@ -12,13 +12,13 @@ export const UserSessionProvider = ({ children }: PropsWithChildren) => {
     const rawUserData = localStorage.getItem("richesrun-player-store");
 
     let userId: string = ""; // unique identifier for reconnection to socket
-    let username: string = "";
+    let userNickname: string = "";
 
     if (rawUserData) {
       try {
         const parsed = JSON.parse(rawUserData) as User;
         userId = parsed.id;
-        username = parsed.name ?? "";
+        userNickname = parsed.nickname ?? "";
       } catch (e) {
         console.warn("User data is corrupted. Generating new ID.");
       }
@@ -28,12 +28,12 @@ export const UserSessionProvider = ({ children }: PropsWithChildren) => {
       userId = crypto.randomUUID();
       const user: User = {
         id: userId,
-        name: username,
+        nickname: userNickname,
       };
       localStorage.setItem("richesrun-player-store", JSON.stringify(user));
     }
 
-    setUser(userId, username);
+    setUser(userId, userNickname);
 
     // ======== 2. initialize socket connection ========
     if (!socket.connected) socket.connect();
