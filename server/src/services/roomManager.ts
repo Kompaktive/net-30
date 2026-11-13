@@ -26,3 +26,5 @@ export const createRoom = (roomCode: string, host: Player, isVisibleToPublic: bo
 export const getPublicWaitingRooms = (): Room[] => {
   return Array.from(rooms.values()).filter((room) => room.config.isVisibleToPublic && room.status === "WAITING");
 };
+
+export const getRoomDetails = (roomCode: string): Room | undefined => rooms.get(roomCode);
