@@ -1,6 +1,6 @@
 export type Player = {
   id: string;
-  name: string;
+  nickname: string;
   money: number;
 };
 

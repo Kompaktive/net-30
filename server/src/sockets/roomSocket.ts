@@ -16,7 +16,7 @@ export const registerRoomSocket = (socket: Socket) => {
   socket.on("createRoom", (hostUsername: string, isVisibleToPublic: boolean, callback: CreateRoomCallback) => {
     const host: Player = {
       id: socket.id,
-      name: hostUsername,
+      nickname: hostUsername,
       money: DEFAULT_GAME_CONFIG.STARTING_MONEY,
     };
 
