@@ -33,7 +33,10 @@ export const UserSessionProvider = ({ children }: PropsWithChildren) => {
       localStorage.setItem("richesrun-player-store", JSON.stringify(user));
     }
 
-    setUser(userId, userNickname);
+    setUser({
+      id: userId,
+      nickname: userNickname,
+    });
 
     // ======== 2. initialize socket connection ========
     if (!socket.connected) socket.connect();

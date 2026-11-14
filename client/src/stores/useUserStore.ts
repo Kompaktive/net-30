@@ -5,10 +5,12 @@ export type User = {
   nickname: string;
 };
 
-type UserState = User & { setUser: (id: string, nickname: string) => void };
+type UserState = {
+  user: User;
+  setUser: (user: User) => void;
+};
 
 export const useUserStore = create<UserState>((set) => ({
-  id: "",
-  nickname: "",
-  setUser: (id, nickname) => set({ id, nickname }),
+  user: { id: "", nickname: "" },
+  setUser: (user) => set(() => ({ user })),
 }));
