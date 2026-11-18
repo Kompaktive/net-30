@@ -13,7 +13,7 @@ export const createRoom = (roomCode: string, host: User) => {
     hostId: host.id,
     players: [host],
     config: {
-      isVisibleToPublic: isVisibleToPublic,
+      isVisibleToPublic: false,
       maxPlayers: DEFAULT_GAME_CONFIG.MAX_PLAYERS_PER_ROOM,
       startingMoney: DEFAULT_GAME_CONFIG.STARTING_MONEY,
       passingGoSalary: DEFAULT_GAME_CONFIG.PASSING_GO_SALARY,
