@@ -1,8 +1,7 @@
 import * as roomManager from "../services/roomManager.ts";
 import { generateRoomCode } from "../utils/roomCode.ts";
-import { DEFAULT_GAME_CONFIG } from "../config/gameConfig.ts";
 import type { Socket } from "socket.io";
-import type { Player } from "../models/Room.ts";
+import type { Room, User } from "../models/Room.ts";
 
 type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
 
@@ -13,13 +12,7 @@ export const registerRoomSocket = (socket: Socket) => {
   };
 
   // ---- create room ----
-  socket.on("createRoom", (hostUsername: string, isVisibleToPublic: boolean, callback: CreateRoomCallback) => {
-    const host: Player = {
-      id: socket.id,
-      nickname: hostUsername,
-      money: DEFAULT_GAME_CONFIG.STARTING_MONEY,
-    };
-
+  socket.on("createRoom", (host: User, callback: CreateRoomCallback) => {
     let roomCode = generateRoomCode();
     let attempts = 0;
     const MAX_ATTEMPTS = 10;
@@ -31,9 +24,9 @@ export const registerRoomSocket = (socket: Socket) => {
       roomCode = generateRoomCode();
     }
 
-    roomManager.createRoom(roomCode, host, isVisibleToPublic);
-    broadcastWaitingRooms();
+    roomManager.createRoom(roomCode, host);
     socket.join(roomCode);
+    broadcastWaitingRooms();
     callback({ roomCode: roomCode });
   });
 

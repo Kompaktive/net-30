@@ -1,13 +1,17 @@
-export type Player = {
+export type User = {
   id: string;
   nickname: string;
+};
+
+export type Player = User & {
+  // TODO: add more props
   money: number;
 };
 
 export type Room = {
   code: string;
   hostId: string;
-  players: Player[];
+  players: User[];
   config: RoomConfig;
   houseRules: HouseRulesConfig;
   status: "WAITING" | "PLAYING" | "FINISHED";
