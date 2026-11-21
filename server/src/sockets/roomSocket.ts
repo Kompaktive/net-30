@@ -31,8 +31,13 @@ export const registerRoomSocket = (socket: Socket) => {
   });
 
   // ---- join room ----
-  socket.on("joinRoom", (roomCode: string) => {
-    socket.join(roomCode);
+  socket.on("joinRoom", async (roomCode: string) => {
+    try {
+      if (!socket.rooms.has(roomCode)) await socket.join(roomCode);
+      // TODO: leave the room if socket.connected is false
+      // to make sure the lobby is not full of ghost. this is untested
+      // TODO: try this yourself first before asking AI
+    } catch (err) {}
   });
 
   // ---- get public waiting room ----
