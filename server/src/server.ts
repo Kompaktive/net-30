@@ -18,7 +18,7 @@ app.use("/rooms", roomRoutes);
 io.on("connection", (socket) => {
   console.log("a user connected! socket.io");
 
-  registerRoomSocket(socket);
+  registerRoomSocket(io, socket);
 
   socket.on("disconnect", () => {
     console.log("user disconnected");

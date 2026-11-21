@@ -1,5 +1,5 @@
 import { DEFAULT_GAME_CONFIG } from "../config/gameConfig.ts";
-import type { User, Room } from "../models/Room.ts";
+import type { User, Room, RoomUpdatePayload } from "../models/Room.ts";
 
 const rooms = new Map<string, Room>();
 
@@ -21,6 +21,27 @@ export const createRoom = (roomCode: string, host: User) => {
     houseRules: {},
     status: "WAITING",
   });
+};
+
+export const updateRoom = (roomCode: string, newData: RoomUpdatePayload): Room | null => {
+  const existingRoom = rooms.get(roomCode);
+  if (!existingRoom) return null;
+
+  const updatedRoom: Room = {
+    ...existingRoom,
+    ...newData,
+    config: {
+      ...existingRoom.config,
+      ...newData.config,
+    },
+    houseRules: {
+      ...existingRoom.houseRules,
+      ...newData.houseRules,
+    },
+  };
+
+  rooms.set(roomCode, updatedRoom);
+  return updatedRoom;
 };
 
 export const getPublicWaitingRooms = (): Room[] => {

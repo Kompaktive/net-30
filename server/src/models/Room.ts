@@ -17,6 +17,8 @@ export type Room = {
   status: "WAITING" | "PLAYING" | "FINISHED";
 };
 
+export type RoomUpdatePayload = Partial<Omit<Room, "code">>;
+
 export type RoomConfig = {
   maxPlayers: number;
   isVisibleToPublic: boolean;

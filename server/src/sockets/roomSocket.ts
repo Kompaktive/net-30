@@ -1,11 +1,11 @@
 import * as roomManager from "../services/roomManager.ts";
 import { generateRoomCode } from "../utils/roomCode.ts";
-import type { Socket } from "socket.io";
-import type { Room, User } from "../models/Room.ts";
+import type { Server, Socket } from "socket.io";
+import type { RoomUpdatePayload, User } from "../models/Room.ts";
 
 type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
 
-export const registerRoomSocket = (socket: Socket) => {
+export const registerRoomSocket = (io: Server, socket: Socket) => {
   const broadcastWaitingRooms = () => {
     const rooms = roomManager.getPublicWaitingRooms();
     socket.broadcast.emit("roomsUpdated", rooms);
@@ -38,6 +38,15 @@ export const registerRoomSocket = (socket: Socket) => {
       // to make sure the lobby is not full of ghost. this is untested
       // TODO: try this yourself first before asking AI
     } catch (err) {}
+  });
+
+  //  ---- update room ----
+  socket.on("updateRoom", (roomCode: string, updatedRoom: RoomUpdatePayload) => {
+    const room = roomManager.updateRoom(roomCode, updatedRoom);
+    if (!room) return;
+
+    broadcastWaitingRooms();
+    io.to(room.code).emit("roomUpdated", room);
   });
 
   // ---- get public waiting room ----
