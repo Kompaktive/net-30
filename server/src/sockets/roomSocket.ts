@@ -1,7 +1,7 @@
 import * as roomManager from "../services/roomManager.ts";
 import { generateRoomCode } from "../utils/roomCode.ts";
 import type { Server, Socket } from "socket.io";
-import type { RoomUpdatePayload, User } from "../models/Room.ts";
+import type { RoomPlayer, RoomUpdatePayload, User } from "../models/Room.ts";
 
 type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
 
@@ -30,20 +30,46 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
       roomCode = generateRoomCode();
     }
 
-    roomManager.createRoom(roomCode, host);
-    socket.join(roomCode);
-    broadcastWaitingRooms();
-    callback({ roomCode: roomCode });
+    try {
+      const roomHost: RoomPlayer = {
+        id: host.id,
+        nickname: host.nickname,
+        socketId: socket.id,
+        connected: true,
+      };
+      roomManager.createRoom(roomCode, roomHost);
+      socket.join(roomCode);
+      broadcastWaitingRooms();
+      callback({ roomCode: roomCode });
+    } catch (err) {
+      console.error(
+        `[createRoom] Failed to create room for socket ${socket.id} (hostId: ${host?.id ?? "unknown"}):`,
+        err,
+      );
+      callback({ error: "Unknown error occured." });
+    }
   });
 
   // ---- join room ----
-  socket.on("joinRoom", async (roomCode: string) => {
-    try {
-      if (!socket.rooms.has(roomCode)) await socket.join(roomCode);
-      // TODO: leave the room if socket.connected is false
-      // to make sure the lobby is not full of ghost. this is untested
-      // TODO: try this yourself first before asking AI
-    } catch (err) {}
+  type JoinRoomPayload = { user: User; roomCode: string };
+  type JoinRoomCallback = (response: null | { error: string }) => void;
+  socket.on("joinRoom", ({ user, roomCode }: JoinRoomPayload, callback: JoinRoomCallback) => {
+    // guard to prevent server from crashing in case the frontend forgot to put callback function
+    if (typeof callback !== "function") {
+      console.error(`[joinRoom] Missing acknowledgment callback from socket ${socket.id}`);
+      return;
+    }
+
+    if (!roomManager.hasRoom(roomCode)) return callback({ error: "room has expired or doesn't exist." });
+
+    const roomPlayer: RoomPlayer = {
+      id: user.id,
+      nickname: user.nickname,
+      socketId: socket.id,
+      connected: true,
+    };
+    roomManager.updateRoom(roomCode, { players: [roomPlayer] });
+    socket.join(roomCode);
   });
 
   //  ---- update room ----

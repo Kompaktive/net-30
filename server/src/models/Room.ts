@@ -3,10 +3,16 @@ export type User = {
   nickname: string;
 };
 
-export type Player = User & {
-  // TODO: add more props
-  money: number;
+export type RoomPlayer = User & {
+  socketId: string;
+  connected: boolean;
 };
+
+export type GamePlayer = User &
+  RoomPlayer & {
+    // TODO: add more props
+    money: number;
+  };
 
 // for room browser because type Room contains sensitive data (socketId inside players: User[])
 export type RoomOverview = {
@@ -20,7 +26,7 @@ export type RoomOverview = {
 export type Room = {
   code: string;
   hostId: string;
-  players: User[];
+  players: RoomPlayer[];
   config: RoomConfig;
   houseRules: HouseRulesConfig;
   status: "WAITING" | "PLAYING" | "FINISHED";
