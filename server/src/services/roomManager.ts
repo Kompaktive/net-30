@@ -15,10 +15,11 @@ export const createRoom = (roomCode: string, host: User) => {
     config: {
       isVisibleToPublic: false,
       maxPlayers: DEFAULT_GAME_CONFIG.MAX_PLAYERS_PER_ROOM,
+    },
+    houseRules: {
       startingMoney: DEFAULT_GAME_CONFIG.STARTING_MONEY,
       passingGoSalary: DEFAULT_GAME_CONFIG.PASSING_GO_SALARY,
     },
-    houseRules: {},
     status: "WAITING",
   });
 };

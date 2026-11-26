@@ -22,8 +22,6 @@ export type RoomUpdatePayload = Partial<Omit<Room, "code">>;
 export type RoomConfig = {
   maxPlayers: number;
   isVisibleToPublic: boolean;
-  startingMoney: number;
-  passingGoSalary: number;
 };
 
 export type HouseRule =
@@ -33,4 +31,7 @@ export type HouseRule =
   | "FIRST_LAP_IMMUNITY"
   | "NO_JAIL_INCOME";
 
-export type HouseRulesConfig = Partial<Record<HouseRule, boolean>>;
+export type HouseRulesConfig = Partial<Record<HouseRule, boolean>> & {
+  startingMoney: number;
+  passingGoSalary: number;
+};
