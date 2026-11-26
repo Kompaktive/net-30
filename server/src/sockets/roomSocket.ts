@@ -13,6 +13,12 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
 
   // ---- create room ----
   socket.on("createRoom", (host: User, callback: CreateRoomCallback) => {
+    // guard to prevent server from crashing in case the frontend forgot to put callback function
+    if (typeof callback !== "function") {
+      console.error(`[createRoom] Missing acknowledgment callback from socket ${socket.id}`);
+      return;
+    }
+
     let roomCode = generateRoomCode();
     let attempts = 0;
     const MAX_ATTEMPTS = 10;
