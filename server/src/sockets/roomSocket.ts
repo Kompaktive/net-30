@@ -8,7 +8,7 @@ type CreateRoomCallback = (response: { roomCode: string } | { error: string }) =
 export const registerRoomSocket = (io: Server, socket: Socket) => {
   const broadcastWaitingRooms = () => {
     const rooms = roomManager.getPublicWaitingRooms();
-    socket.broadcast.emit("roomsUpdated", rooms);
+    io.emit("roomsUpdated", rooms);
   };
 
   // ---- create room ----
