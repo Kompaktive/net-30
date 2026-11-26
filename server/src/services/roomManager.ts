@@ -45,8 +45,16 @@ export const updateRoom = (roomCode: string, newData: RoomUpdatePayload): Room |
   return updatedRoom;
 };
 
-export const getPublicWaitingRooms = (): Room[] => {
-  return Array.from(rooms.values()).filter((room) => room.config.isVisibleToPublic && room.status === "WAITING");
+export const getPublicWaitingRooms = (): RoomOverview[] => {
+  return Array.from(rooms.values())
+    .filter((room) => room.config.isVisibleToPublic && room.status === "WAITING")
+    .map((room) => ({
+      code: room.code,
+      hostNickname: room.players.find((player) => player.id === room.hostId)?.nickname ?? "-",
+      playerCount: room.players.length,
+      maxPlayers: room.config.maxPlayers,
+      houseRules: room.houseRules,
+    }));
 };
 
 export const getRoomDetails = (roomCode: string): Room | undefined => rooms.get(roomCode);

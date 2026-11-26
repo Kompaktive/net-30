@@ -8,6 +8,15 @@ export type Player = User & {
   money: number;
 };
 
+// for room browser because type Room contains sensitive data (socketId inside players: User[])
+export type RoomOverview = {
+  code: string;
+  hostNickname: string;
+  playerCount: number;
+  maxPlayers: number;
+  houseRules: HouseRulesConfig;
+};
+
 export type Room = {
   code: string;
   hostId: string;
