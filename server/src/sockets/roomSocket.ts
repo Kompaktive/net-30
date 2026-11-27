@@ -52,7 +52,7 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
 
   // ---- join room ----
   type JoinRoomPayload = { user: User; roomCode: string };
-  type JoinRoomCallback = (response: null | { error: string }) => void;
+  type JoinRoomCallback = (response: { ok: true } | { error: string }) => void;
   socket.on("joinRoom", ({ user, roomCode }: JoinRoomPayload, callback: JoinRoomCallback) => {
     // guard to prevent server from crashing in case the frontend forgot to put callback function
     if (typeof callback !== "function") {
@@ -62,14 +62,25 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
 
     if (!roomManager.hasRoom(roomCode)) return callback({ error: "room has expired or doesn't exist." });
 
-    const roomPlayer: RoomPlayer = {
-      id: user.id,
-      nickname: user.nickname,
-      socketId: socket.id,
-      connected: true,
-    };
-    roomManager.updateRoom(roomCode, { players: [roomPlayer] });
-    socket.join(roomCode);
+    try {
+      const roomPlayer: RoomPlayer = {
+        id: user.id,
+        nickname: user.nickname,
+        socketId: socket.id,
+        connected: true,
+      };
+
+      const result = roomManager.addPlayer(roomCode, roomPlayer);
+      if (!result.ok) return callback({ error: result.error });
+
+      socket.join(roomCode);
+      io.to(roomCode).emit("roomUpdated", result.room);
+      broadcastWaitingRooms();
+      callback({ ok: true });
+    } catch (err) {
+      console.error(`[joinRoom] Failed to join room ${roomCode} for socket ${socket.id} (userId: ${user.id}):`, err);
+      callback({ error: "Unknown error." });
+    }
   });
 
   //  ---- update room ----

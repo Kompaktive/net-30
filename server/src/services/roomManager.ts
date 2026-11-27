@@ -58,3 +58,30 @@ export const getPublicWaitingRooms = (): RoomOverview[] => {
 };
 
 export const getRoomDetails = (roomCode: string): Room | undefined => rooms.get(roomCode);
+
+type AddPlayerResult = { ok: true; room: Room } | { ok: false; error: string };
+export const addPlayer = (roomCode: string, roomPlayer: RoomPlayer): AddPlayerResult => {
+  const room = getRoomDetails(roomCode);
+  if (!room) return { ok: false, error: "room has expired or doesn't exist." };
+
+  const existingPlayer = room.players.find((player) => player.id === roomPlayer.id);
+  if (existingPlayer) {
+    existingPlayer.nickname = roomPlayer.nickname;
+    existingPlayer.socketId = roomPlayer.socketId;
+    existingPlayer.connected = roomPlayer.connected;
+    return { ok: true, room };
+  }
+
+  if (room.status !== "WAITING") return { ok: false, error: "Game has already started." };
+
+  if (room.players.length >= room.config.maxPlayers) return { ok: false, error: "Room is full." };
+
+  room.players.push({
+    id: roomPlayer.id,
+    nickname: roomPlayer.nickname,
+    socketId: roomPlayer.socketId,
+    connected: roomPlayer.connected,
+  });
+
+  return { ok: true, room };
+};
