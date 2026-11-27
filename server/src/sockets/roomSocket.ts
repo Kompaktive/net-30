@@ -1,7 +1,7 @@
 import * as roomManager from "../services/roomManager.ts";
 import { generateRoomCode } from "../utils/roomCode.ts";
 import type { Server, Socket } from "socket.io";
-import type { RoomPlayer, RoomUpdatePayload, User } from "../models/Room.ts";
+import type { JoinRoomCallback, JoinRoomPayload, RoomPlayer, RoomUpdatePayload, User } from "../models/Room.ts";
 
 type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
 
@@ -51,8 +51,6 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
   });
 
   // ---- join room ----
-  type JoinRoomPayload = { user: User; roomCode: string };
-  type JoinRoomCallback = (response: { ok: true } | { error: string }) => void;
   socket.on("joinRoom", ({ user, roomCode }: JoinRoomPayload, callback: JoinRoomCallback) => {
     // guard to prevent server from crashing in case the frontend forgot to put callback function
     if (typeof callback !== "function") {

@@ -33,6 +33,8 @@ export type Room = {
 };
 
 export type RoomUpdatePayload = Partial<Omit<Room, "code">>;
+export type JoinRoomPayload = { user: User; roomCode: string };
+export type JoinRoomCallback = (response: { ok: true } | { error: string }) => void;
 
 export type RoomConfig = {
   maxPlayers: number;
