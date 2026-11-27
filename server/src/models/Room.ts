@@ -32,7 +32,7 @@ export type Room = {
   status: "WAITING" | "PLAYING" | "FINISHED";
 };
 
-export type RoomUpdatePayload = Partial<Omit<Room, "code">>;
+export type RoomUpdatePayload = Partial<Omit<Room, "code" | "players">>;
 export type JoinRoomPayload = { user: User; roomCode: string };
 export type JoinRoomCallback = (response: { ok: true } | { error: string }) => void;
 
