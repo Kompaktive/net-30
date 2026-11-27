@@ -1,5 +1,5 @@
 import { DEFAULT_GAME_CONFIG } from "../config/gameConfig.ts";
-import type { User, Room, RoomUpdatePayload } from "../models/Room.ts";
+import type { User, Room, RoomUpdatePayload, RoomOverview, RoomPlayer } from "../models/Room.ts";
 
 const rooms = new Map<string, Room>();
 
@@ -7,7 +7,7 @@ export const hasRoom = (roomCode: string): boolean => {
   return Array.from(rooms.values()).some((room) => room.code === roomCode);
 };
 
-export const createRoom = (roomCode: string, host: User) => {
+export const createRoom = (roomCode: string, host: RoomPlayer) => {
   rooms.set(roomCode, {
     code: roomCode,
     hostId: host.id,
