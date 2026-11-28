@@ -1,9 +1,14 @@
 import * as roomManager from "../services/roomManager.ts";
 import { generateRoomCode } from "../utils/roomCode.ts";
 import type { Server, Socket } from "socket.io";
-import type { JoinRoomCallback, JoinRoomPayload, RoomPlayer, RoomUpdatePayload, User } from "../models/Room.ts";
-
-type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
+import type {
+  CreateRoomCallback,
+  JoinRoomCallback,
+  JoinRoomPayload,
+  RoomPlayer,
+  RoomUpdatePayload,
+  User,
+} from "../models/Room.ts";
 
 export const registerRoomSocket = (io: Server, socket: Socket) => {
   const broadcastWaitingRooms = () => {
