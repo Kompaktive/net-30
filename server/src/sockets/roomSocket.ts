@@ -86,6 +86,24 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
     }
   });
 
+  // ---- leave room ----
+  socket.on("leaveRoom", (roomCode: string) => {
+    try {
+      const result = roomManager.removePlayer(roomCode, socket.id);
+      socket.leave(roomCode);
+
+      if (!result.ok) {
+        console.error(`[leaveRoom] Failed to leave room ${roomCode} for socket ${socket.id}:`, result.error);
+        return;
+      }
+
+      if ("room" in result) io.to(roomCode).emit("roomUpdated", result.room);
+      broadcastWaitingRooms();
+    } catch (err) {
+      console.error(`[leaveRoom] Failed to leave room ${roomCode} for socket ${socket.id}:`, err);
+    }
+  });
+
   //  ---- update room ----
   socket.on("updateRoom", (roomCode: string, updatedRoom: RoomUpdatePayload) => {
     const room = roomManager.updateRoom(roomCode, updatedRoom);

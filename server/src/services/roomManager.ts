@@ -85,3 +85,26 @@ export const addPlayer = (roomCode: string, roomPlayer: RoomPlayer): AddPlayerRe
 
   return { ok: true, room };
 };
+
+type RemovePlayerResult = { ok: true; room: Room } | { ok: true; roomDeleted: true } | { ok: false; error: string };
+export const removePlayer = (roomCode: string, socketId: string): RemovePlayerResult => {
+  const room = getRoomDetails(roomCode);
+  if (!room) return { ok: false, error: "room has expired or doesn't exist." };
+
+  const existingPlayer = room.players.find((player) => player.socketId === socketId);
+  if (existingPlayer) {
+    const updatedPlayerSlot = room.players.filter((player) => player.socketId !== socketId);
+    room.players = updatedPlayerSlot;
+  } else return { ok: false, error: "player doesn't exist." };
+
+  // delete room if no player in the room
+  if (!room.players.length) {
+    rooms.delete(roomCode);
+    return { ok: true, roomDeleted: true };
+  }
+
+  // reassign host
+  if (room.hostId === existingPlayer.id) room.hostId = room.players[0].id;
+
+  return { ok: true, room };
+};
