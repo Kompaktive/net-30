@@ -59,6 +59,13 @@ export const getPublicWaitingRooms = (): RoomOverview[] => {
 
 export const getRoomDetails = (roomCode: string): Room | undefined => rooms.get(roomCode);
 
+export const getRoomCodesBySocketId = (socketId: string): string[] => {
+  // ? is returning an array necesssary since the roomCodes will always return single?
+  const roomsResult = [...rooms.values()].filter((room) => room.players.some((player) => player.socketId === socketId));
+  const roomCodes = roomsResult.map((room) => room.code);
+  return roomCodes;
+};
+
 type AddPlayerResult = { ok: true; room: Room } | { ok: false; error: string };
 export const addPlayer = (roomCode: string, roomPlayer: RoomPlayer): AddPlayerResult => {
   const room = getRoomDetails(roomCode);

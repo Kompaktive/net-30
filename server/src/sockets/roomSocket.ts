@@ -66,6 +66,14 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
     if (!roomManager.hasRoom(roomCode)) return callback({ error: "room has expired or doesn't exist." });
 
     try {
+      // remove any other joined room to enforce one active room per socketId
+      const joinedRoomCodes = roomManager.getRoomCodesBySocketId(socket.id);
+      if (joinedRoomCodes.length) {
+        joinedRoomCodes.map((joinedRoomCode) => {
+          if (roomCode !== joinedRoomCode) roomManager.removePlayer(joinedRoomCode, socket.id);
+        });
+      }
+
       const roomPlayer: RoomPlayer = {
         id: user.id,
         nickname: user.nickname,
