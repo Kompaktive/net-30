@@ -112,6 +112,31 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
     }
   });
 
+  // ---- disconnected ----
+  socket.on("disconnect", () => {
+    const roomCodes = roomManager.getRoomCodesBySocketId(socket.id);
+    if (!roomCodes.length) {
+      console.log(`[disconnect] user with socket ${socket.id} hasn't joined any room`);
+      return;
+    }
+
+    roomCodes.map((roomCode) => {
+      const room = roomManager.getRoomDetails(roomCode);
+      if (!room) {
+        console.log(`[disconnect] room ${roomCode} doesn't exist. Skip processing disconnected socket.`);
+        return;
+      }
+
+      // TODO: start grace period instead of removing it immediately
+      if (room.status === "WAITING") roomManager.removePlayer(roomCode, socket.id);
+      else if (room.status === "PLAYING") {
+        roomManager.markPlayerDisconnected(socket.id, roomCode);
+      }
+      broadcastWaitingRooms();
+      io.to(room.code).emit("roomUpdated", room);
+    });
+  });
+
   //  ---- update room ----
   socket.on("updateRoom", (roomCode: string, updatedRoom: RoomUpdatePayload) => {
     const room = roomManager.updateRoom(roomCode, updatedRoom);
