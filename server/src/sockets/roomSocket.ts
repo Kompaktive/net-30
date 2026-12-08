@@ -127,13 +127,19 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
         return;
       }
 
-      // TODO: start grace period instead of removing it immediately
-      if (room.status === "WAITING") roomManager.removePlayer(roomCode, socket.id);
-      else if (room.status === "PLAYING") {
-        roomManager.markPlayerDisconnected(socket.id, roomCode);
+      const disconnectedPlayer = room.players.find((player) => player.socketId === socket.id);
+      if (disconnectedPlayer) {
+        roomManager.handleDisconnectedPlayer({
+          socketId: socket.id,
+          userId: disconnectedPlayer.id,
+          roomCode: roomCode,
+          onStatusChange: (updatedRoom) => io.to(room.code).emit("roomUpdated", updatedRoom),
+          onRemoved: (_, updatedRoom) => {
+            broadcastWaitingRooms();
+            io.to(room.code).emit("roomUpdated", updatedRoom);
+          },
+        });
       }
-      broadcastWaitingRooms();
-      io.to(room.code).emit("roomUpdated", room);
     });
   });
 

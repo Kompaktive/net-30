@@ -2,6 +2,7 @@ import { DEFAULT_GAME_CONFIG } from "../config/gameConfig.ts";
 import type { Room, RoomUpdatePayload, RoomOverview, RoomPlayer } from "../models/Room.ts";
 
 const rooms = new Map<string, Room>();
+const graceTimers = new Map<string, NodeJS.Timeout>();
 
 export const hasRoom = (roomCode: string): boolean => {
   return Array.from(rooms.values()).some((room) => room.code === roomCode);
@@ -103,6 +104,7 @@ export const addPlayer = (roomCode: string, roomPlayer: RoomPlayer): AddPlayerRe
     socketId: roomPlayer.socketId,
     connected: roomPlayer.connected,
   });
+  logGraceTimers("addPlayer");
 
   return { ok: true, room };
 };
@@ -128,4 +130,56 @@ export const removePlayer = (roomCode: string, socketId: string): RemovePlayerRe
   if (room.hostId === existingPlayer.id) room.hostId = room.players[0].id;
 
   return { ok: true, room };
+};
+
+type HandleDisconnectedPlayerParam = {
+  socketId: string;
+  userId: string;
+  roomCode: string;
+  onStatusChange?: (updatedRoom: Room) => void;
+  onRemoved?: (roomCode: string, updatedRoom: Room) => void;
+};
+export const handleDisconnectedPlayer = ({
+  socketId,
+  userId,
+  roomCode,
+  onStatusChange,
+  onRemoved,
+}: HandleDisconnectedPlayerParam) => {
+  const room = getRoomDetails(roomCode);
+  if (!room) return;
+
+  const player = room.players.find((player) => player.socketId === socketId);
+  if (!player || !player.connected) return;
+
+  player.connected = false;
+  onStatusChange?.(room);
+
+  const gracePeriodInMs: number = room.status === "WAITING" ? 5000 : 15000;
+  const timerKey = `${roomCode}:${userId}`;
+
+  const existingTimer = graceTimers.get(timerKey);
+  if (existingTimer) clearTimeout(existingTimer);
+
+  const timer = setTimeout(() => {
+    graceTimers.delete(timerKey);
+    logGraceTimers("handleDisconnectedPlayer (setTimeout)");
+
+    if (player.connected) {
+      console.log(`[graceTimers | ${timerKey}] player is connected to room ${roomCode}. Aborting...`);
+      return;
+    }
+
+    removePlayer(roomCode, socketId);
+    onRemoved?.(roomCode, room);
+  }, gracePeriodInMs);
+
+  graceTimers.set(timerKey, timer);
+  logGraceTimers("handleDisconnectedPlayer");
+};
+
+// ---- DEBUG ----
+const logGraceTimers = (context: string) => {
+  const activeKeys = Array.from(graceTimers.keys());
+  console.log(`[graceTimers | ${context}] count=${activeKeys.length}`, activeKeys);
 };
