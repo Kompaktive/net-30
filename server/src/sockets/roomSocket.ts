@@ -69,8 +69,16 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
       // remove any other joined room to enforce one active room per socketId
       const joinedRoomCodes = roomManager.getRoomCodesBySocketId(socket.id);
       if (joinedRoomCodes.length) {
-        joinedRoomCodes.map((joinedRoomCode) => {
-          if (roomCode !== joinedRoomCode) roomManager.removePlayer(joinedRoomCode, socket.id);
+        joinedRoomCodes.forEach((joinedRoomCode) => {
+          if (roomCode !== joinedRoomCode) {
+            const previousJoinedRoom = roomManager.getRoomDetails(joinedRoomCode);
+            if (previousJoinedRoom) {
+              roomManager.removePlayer(joinedRoomCode, socket.id);
+              broadcastWaitingRooms();
+              const updatedPreviousJoinedRoom = roomManager.getRoomDetails(joinedRoomCode);
+              io.to(joinedRoomCode).emit("roomUpdated", updatedPreviousJoinedRoom);
+            }
+          }
         });
       }
 
