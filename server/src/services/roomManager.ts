@@ -109,6 +109,11 @@ export const addPlayer = (roomCode: string, roomPlayer: RoomPlayer): AddPlayerRe
   return { ok: true, room };
 };
 
+/*
+  I used socket.id instead of user.id because user.id is saved in client's localStorage
+  which can be manipulated. I probably have to use server to generate client's uuid...
+  but I still haven't figured it out how to do the reconnection part if client's uuid is stored in server
+*/
 type RemovePlayerResult = { ok: true; room: Room } | { ok: true; roomDeleted: true } | { ok: false; error: string };
 export const removePlayer = (roomCode: string, socketId: string): RemovePlayerResult => {
   const room = getRoomDetails(roomCode);
@@ -120,7 +125,8 @@ export const removePlayer = (roomCode: string, socketId: string): RemovePlayerRe
     room.players = updatedPlayerSlot;
   } else return { ok: false, error: "player doesn't exist." };
 
-  // delete room if no player in the room
+  // delete room if there's no player left in the room
+  // ? should I extract room deletion into a standalone function?
   if (!room.players.length) {
     rooms.delete(roomCode);
     return { ok: true, roomDeleted: true };
