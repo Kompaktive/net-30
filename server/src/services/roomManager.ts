@@ -67,20 +67,6 @@ export const getRoomCodesBySocketId = (socketId: string): string[] => {
   return roomCodes;
 };
 
-export const markPlayerDisconnected = (socketId: string, roomCode?: string) => {
-  let roomCodes: string[] = [];
-
-  if (roomCode) roomCodes.push(roomCode);
-  else roomCodes = getRoomCodesBySocketId(socketId);
-
-  roomCodes.map((roomCode) => {
-    const room = getRoomDetails(roomCode);
-    if (!room) return;
-    const disconnectedPlayer = room.players.find((player) => player.socketId === socketId);
-    if (disconnectedPlayer) disconnectedPlayer.connected = false;
-  });
-};
-
 type AddPlayerResult = { ok: true; room: Room } | { ok: false; error: string };
 export const addPlayer = (roomCode: string, roomPlayer: RoomPlayer): AddPlayerResult => {
   const room = getRoomDetails(roomCode);
