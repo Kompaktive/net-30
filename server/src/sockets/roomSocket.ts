@@ -120,7 +120,7 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
       return;
     }
 
-    roomCodes.map((roomCode) => {
+    roomCodes.forEach((roomCode) => {
       const room = roomManager.getRoomDetails(roomCode);
       if (!room) {
         console.log(`[disconnect] room ${roomCode} doesn't exist. Skip processing disconnected socket.`);
