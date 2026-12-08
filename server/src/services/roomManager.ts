@@ -1,5 +1,5 @@
 import { DEFAULT_GAME_CONFIG } from "../config/gameConfig.ts";
-import type { User, Room, RoomUpdatePayload, RoomOverview, RoomPlayer } from "../models/Room.ts";
+import type { Room, RoomUpdatePayload, RoomOverview, RoomPlayer } from "../models/Room.ts";
 
 const rooms = new Map<string, Room>();
 
