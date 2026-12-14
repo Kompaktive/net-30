@@ -21,6 +21,7 @@ export const createRoom = (roomCode: string, host: RoomPlayer) => {
       startingMoney: DEFAULT_GAME_CONFIG.STARTING_MONEY,
       passingGoSalary: DEFAULT_GAME_CONFIG.PASSING_GO_SALARY,
     },
+    kickedPlayers: [],
     status: "WAITING",
   });
 };
@@ -122,6 +123,13 @@ export const removePlayer = (roomCode: string, socketId: string): RemovePlayerRe
   if (room.hostId === existingPlayer.id) room.hostId = room.players[0].id;
 
   return { ok: true, room };
+};
+
+export const addPlayerToKickedList = (roomCode: string, userId: string) => {
+  const room = getRoomDetails(roomCode);
+  if (!room) return;
+
+  room.kickedPlayers.push(userId);
 };
 
 type HandleDisconnectedPlayerParam = {

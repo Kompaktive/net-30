@@ -5,6 +5,7 @@ import type {
   CreateRoomCallback,
   JoinRoomCallback,
   JoinRoomPayload,
+  KickPlayerCallback,
   RoomPlayer,
   RoomUpdatePayload,
   User,
@@ -14,6 +15,15 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
   const broadcastWaitingRooms = () => {
     const rooms = roomManager.getPublicWaitingRooms();
     io.emit("roomsUpdated", rooms);
+  };
+
+  const broadcastUpdatedRoom = (roomCode: string) => {
+    const room = roomManager.getRoomDetails(roomCode);
+    if (!room) {
+      console.log(`[broadcastUpdatedRoom] room ${roomCode} doesn't exist.`);
+      return;
+    }
+    io.to(roomCode).emit("roomUpdated", room);
   };
 
   // ---- create room ----
@@ -63,7 +73,10 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
       return;
     }
 
-    if (!roomManager.hasRoom(roomCode)) return callback({ error: "room has expired or doesn't exist." });
+    const room = roomManager.getRoomDetails(roomCode);
+    if (!room) return callback({ error: "Room has expired or doesn't exist." });
+    const isInKickedList = room.kickedPlayers.find((userId) => user.id === userId);
+    if (isInKickedList) return callback({ error: "Unable to join. You were removed from this room." });
 
     try {
       // remove any other joined room to enforce one active room per socketId
@@ -158,6 +171,37 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
 
     broadcastWaitingRooms();
     io.to(room.code).emit("roomUpdated", room);
+  });
+
+  // ---- kick player ----
+  socket.on("kickPlayer", (roomCode: string, targetUserId: string, callback: KickPlayerCallback) => {
+    if (typeof callback !== "function") {
+      console.error(`[kickPlayer] Missing acknowledgment callback from socket ${socket.id}`);
+      return;
+    }
+
+    const room = roomManager.getRoomDetails(roomCode);
+    if (!room) return callback({ error: "Room doesn't exist." });
+
+    const requester = room.players.find((player) => socket.id === player.socketId);
+    const isRoomHost = requester && requester.id === room.hostId;
+    if (!isRoomHost) return callback({ error: "This command can only be run by the room host!" });
+
+    const targetPlayer = room.players.find((player) => player.id === targetUserId);
+    if (!targetPlayer) return callback({ error: "Target player doesn't exist or already left the room." });
+    else if (targetUserId === requester.id)
+      return callback({ error: "Cannot kick yourself out. Use leave room instead!" });
+
+    roomManager.removePlayer(roomCode, targetPlayer.socketId);
+    roomManager.addPlayerToKickedList(roomCode, targetPlayer.id);
+    io.sockets.sockets.get(targetPlayer.socketId)?.leave(roomCode);
+    io.to(targetPlayer.socketId).emit("playerKicked");
+    broadcastUpdatedRoom(roomCode);
+    broadcastWaitingRooms();
+    callback({ ok: true });
+
+    // TODO: block player from rejoining the room
+    // TODO: probably by adding new prop (blockedID) in Room
   });
 
   // ---- get public waiting room ----

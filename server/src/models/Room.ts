@@ -29,13 +29,15 @@ export type Room = {
   players: RoomPlayer[];
   config: RoomConfig;
   houseRules: HouseRulesConfig;
+  kickedPlayers: string[]; // list of userIDs
   status: "WAITING" | "PLAYING" | "FINISHED";
 };
 
 export type CreateRoomCallback = (response: { roomCode: string } | { error: string }) => void;
-export type RoomUpdatePayload = Partial<Omit<Room, "code" | "players">>;
+export type RoomUpdatePayload = Partial<Omit<Room, "code" | "players" | "kickedPlayers">>;
 export type JoinRoomPayload = { user: User; roomCode: string };
 export type JoinRoomCallback = (response: { ok: true } | { error: string }) => void;
+export type KickPlayerCallback = (response: { ok: true } | { error: string }) => void;
 
 export type RoomConfig = {
   maxPlayers: number;
