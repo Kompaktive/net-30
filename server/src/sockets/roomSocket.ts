@@ -165,12 +165,22 @@ export const registerRoomSocket = (io: Server, socket: Socket) => {
   });
 
   //  ---- update room ----
-  socket.on("updateRoom", (roomCode: string, updatedRoom: RoomUpdatePayload) => {
-    const room = roomManager.updateRoom(roomCode, updatedRoom);
+  socket.on("updateRoom", (roomCode: string, updatedRoomPayload: RoomUpdatePayload) => {
+    const room = roomManager.getRoomDetails(roomCode);
     if (!room) return;
 
+    const requester = room.players.find((player) => socket.id === player.socketId);
+    const isRoomHost = requester && requester.id === room.hostId;
+    if (!isRoomHost) {
+      console.log(`[updateRoom] player ${requester?.id} is not the host. Only the host is allowed to update the room.`);
+      return;
+    }
+
+    const updatedRoom = roomManager.updateRoom(roomCode, updatedRoomPayload);
+    if (!updatedRoom) return;
+
     broadcastWaitingRooms();
-    io.to(room.code).emit("roomUpdated", room);
+    io.to(roomCode).emit("roomUpdated", updatedRoom);
   });
 
   // ---- kick player ----
