@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Riches Run",
-  description: "A multiplayer online board game inspired by Monopoly.",
+  title: "Net-30 | Dice Buyout Board Game",
+  description: "A multiplayer online board game with a B2B theme.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
