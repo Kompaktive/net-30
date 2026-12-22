@@ -7,7 +7,14 @@ type Props = {
 
 const TextField = ({ className, ...prop }: Props) => {
   return (
-    <input type="text" className={cn("bg-purple-300", className)} {...prop} />
+    <input
+      type="text"
+      className={cn(
+        "bg-surface-elevated placeholder:text-secondary/50 border-muted w-full rounded-lg border px-4 py-2 focus:outline-0",
+        className,
+      )}
+      {...prop}
+    />
   );
 };
 
