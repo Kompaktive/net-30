@@ -1,13 +1,53 @@
 @import "tailwindcss";
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-manrope: var(--font-manrope);
+}
+
+@theme {
+  --color-*: initial;
+  /* surfaces */
+  --color-canvas: #1e2328;
+  --color-surface: #272d34;
+  --color-surface-elevated: #323a43;
+
+  /* borders */
+  --color-subtle: #3c4652;
+  --color-focus: #8295a5;
+
+  /* text */
+  --color-primary: #f1f5f9;
+  --color-secondary: #d9e2ec;
+  --color-muted: #8295a5;
+
+  /* actions & status */
+  --color-accent: #f1f5f9;
+  --color-accent-fg: #1e2328;
+  --color-positive: #4c7d5f;
+  --color-danger: #a34e4a;
+
+  --text-*: initial;
+  --text-10: 0.625rem;
+  --text-11: 0.688rem;
+  --text-12: 0.75rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-18: 1.125rem;
+  --text-20: 1.25rem;
+  --text-22: 1.375rem;
+  --text-24: 1.5rem;
+  --text-32: 2rem;
+  --text-40: 2.5rem;
+  --text-48: 3rem;
+  --text-72: 4.5rem;
 }
 
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;
+}
+
+body {
+  font-family: var(--font-manrope), sans-serif;
 }
