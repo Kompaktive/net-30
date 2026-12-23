@@ -1,14 +1,16 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { socket } from "@/socket";
 import { RoomOverview } from "@/types/Room";
 import Button from "../atoms/Button";
 import { useRoomActions } from "@/hooks/useRoomActions";
+import TextField from "../atoms/TextField";
 
 export const RoomBrowser = () => {
   const { createRoom, joinRoom } = useRoomActions();
   const [rooms, setRooms] = useState<RoomOverview[]>([]);
+  const roomCodeInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // I've thought to use onRoomsUpdated to keep the code DRY.
@@ -36,6 +38,37 @@ export const RoomBrowser = () => {
     <>
       <div className="flex w-full justify-end">
         <Button onClick={() => createRoom()}>+ Create private room</Button>
+      </div>
+
+      <div className="mt-4 flex items-center gap-x-4">
+        <span className="text-muted mb-2 w-full tracking-wider uppercase">
+          Join by code:
+        </span>
+        <TextField
+          ref={roomCodeInputRef}
+          className="w-full"
+          placeholder="e.g. g7hYWb"
+          maxLength={6}
+        />
+        <Button
+          // disabled={isJoining}
+          className="flex-1/2 py-2"
+          variant="outlined"
+          onClick={() => {
+            // const t = joinRoom(roomCodeInputRef.current?.value);
+
+            // console.log("t", t);
+            console.log(roomCodeInputRef.current?.value);
+          }}
+        >
+          Join
+        </Button>
+
+        <span
+          className={`${true ? "block" : "hidden"} text-14 text-danger absolute -bottom-6 mt-0.5 w-full`}
+        >
+          Room doesn't exist or has expired.
+        </span>
       </div>
 
       <section className="grid w-full grid-cols-[repeat(3,1fr)_max-content] items-center gap-x-4 gap-y-8 rounded-xl bg-black/80 p-4 pb-8 text-white">

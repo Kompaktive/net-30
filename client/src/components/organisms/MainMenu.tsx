@@ -82,18 +82,6 @@ export const MainMenu = () => {
           </li>
         </ul>
       </div>
-
-      <div className="mt-8 flex flex-col items-center">
-        <span className="text-muted mb-2 block tracking-wider uppercase">
-          Enter room code (case-insensitive)
-        </span>
-        <div className="flex w-full justify-center gap-2">
-          <TextField className="w-fit" placeholder="e.g. g7hYWb" />
-          <Button className="w-fit py-2" variant="outlined">
-            Join
-          </Button>
-        </div>
-      </div>
     </section>
   );
 };
