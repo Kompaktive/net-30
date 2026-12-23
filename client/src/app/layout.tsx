@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { UserSessionProvider } from "@/providers/UserSessionProvider";
+import { LeaveRoomGuard } from "@/components/atoms/LeaveRoomGuard";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -20,6 +22,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${manrope.variable} bg-canvas text-accent h-full antialiased`}
     >
       <body className="container flex min-h-full flex-col">
+        <Suspense>
+          <LeaveRoomGuard />
+        </Suspense>
         <UserSessionProvider>{children}</UserSessionProvider>
       </body>
     </html>
