@@ -1,32 +1,65 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { socket } from "@/socket";
-import { Room } from "@/types/Room";
+import { RoomOverview } from "@/types/Room";
+import Button from "../atoms/Button";
+import { useRoomActions } from "@/hooks/useRoomActions";
 
 export const RoomBrowser = () => {
-  const [rooms, setRooms] = useState<Room[]>([]);
+  const { createRoom, joinRoom } = useRoomActions();
+  const [rooms, setRooms] = useState<RoomOverview[]>([]);
 
   useEffect(() => {
-    const onRoomsChanged = (room: Room[]) => {
-      setRooms(room);
+    // I've thought to use onRoomsUpdated to keep the code DRY.
+    // after long research-backed with AI, it said it's better to not use same function
+    // to socket.emit() and socket.on() to avoid potential Memory Leaks and Stale References (? need prove).
+    // socket.emit() ack callback is like 'fire and forget', so it doesn't need named function,
+    // especially it become potentially dangerous if the function is used with socket.on() listener.
+    socket.emit("getPublicWaitingRooms", (rooms: RoomOverview[]) =>
+      setRooms(rooms),
+    );
+
+    const onRoomsUpdated = (rooms: RoomOverview[]) => {
+      console.log("onRoomsUpdated", rooms);
+      setRooms(rooms);
     };
 
-    socket.emit("getAllRooms", onRoomsChanged);
-    socket.on("roomsChanged", onRoomsChanged);
+    socket.on("roomsUpdated", onRoomsUpdated);
 
     return () => {
-      socket.off("roomsChanged", onRoomsChanged);
+      socket.off("roomsUpdated", onRoomsUpdated);
     };
   }, []);
 
   return (
-    <section className="rounded-xl bg-black/80 p-4 text-white">
-      {rooms.map((room, i: number) => (
-        <div key={room.id} className="flex">
-          <div>{room.id}</div>
-        </div>
-      ))}
-    </section>
+    <>
+      <div className="flex w-full justify-end">
+        <Button onClick={() => createRoom()}>+ Create private room</Button>
+      </div>
+
+      <section className="grid w-full grid-cols-[repeat(3,1fr)_max-content] items-center gap-x-4 gap-y-8 rounded-xl bg-black/80 p-4 pb-8 text-white">
+        <div role="columnheader">Host</div>
+        <div role="columnheader">Rules</div>
+        <div role="columnheader">Players</div>
+        <div />
+
+        {rooms.map((room) => (
+          <Fragment key={room.code}>
+            <div className="relative">
+              <span className="block">{room.hostNickname}</span>
+              <span className="absolute block text-xs">{room.code}</span>
+            </div>
+            <div>TODO: room.rules.map</div>
+            <div>{`${room.playerCount}/${room.maxPlayers}`}</div>
+            <div className="bg-amber-200 px-4">
+              <Button className="px-2" onClick={() => joinRoom(room.code)}>
+                Join
+              </Button>
+            </div>
+          </Fragment>
+        ))}
+      </section>
+    </>
   );
 };
